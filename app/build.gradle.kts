@@ -78,7 +78,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
 
 // Room
-    implementation("androidx.room:room-runtime:2.8.2")
+    implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")
     ksp("androidx.room:room-compiler:2.8.4")
 
@@ -98,13 +98,14 @@ dependencies {
 
 
     //Google fonts
-    implementation("androidx.compose.ui:ui-text-google-fonts:1.10.1")
+    implementation("androidx.compose.ui:ui-text-google-fonts:1.10.3")
 
     //Material theme expressive(BOTH)
-    implementation("androidx.compose.material:material:1.10.1")
-    implementation("androidx.compose.material3:material3:1.5.0-alpha12")
+    implementation("androidx.compose.material:material:1.10.3")
+    implementation("androidx.compose.material3:material3:1.5.0-alpha14")
 
     // Material icons for Compose
-    implementation("androidx.compose.material:material-icons-extended:1.7.8")}
+    implementation("androidx.compose.material:material-icons-extended:1.7.8")
+}
 
 
