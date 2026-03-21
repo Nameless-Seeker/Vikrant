@@ -24,8 +24,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.example.skeleton.Model.Repository.DataStoreRepository
 import com.example.skeleton.Model.Repository.NetworkRepository
 import com.example.skeleton.Model.Repository.RoomRepository
+import com.example.skeleton.Model.Repository.TinkCryptoManager
+import com.example.skeleton.Model.Retrofit.RetrofitClient
 import com.example.skeleton.Model.Room.DAO
 import com.example.skeleton.Model.Room.NoteDatabase
 import com.example.skeleton.ViewModel.MyViewModel
@@ -35,18 +38,27 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        //DataStore Repo
+        val tink = TinkCryptoManager(applicationContext)
+        val dataStoreRepo = DataStoreRepository(applicationContext, tink)
+
+        //Retrofit Initialization
+        val retrofitClient = RetrofitClient(dataStoreRepo)
+
         //Factory viewmodel
         val database = NoteDatabase.getDatabase(this)
 
         //Initiating repositories
         val roomRepo = RoomRepository(database.dao())
-        val networkRepo = NetworkRepository()
+        val networkRepo = NetworkRepository(retrofitClient)
 
         val viewModel: MyViewModel by viewModels {
             ViewModelCopyFactory(
                 database.dao(),
                 roomRepo,
-                networkRepo
+                networkRepo,
+                dataStoreRepo
             )
         }
 
@@ -69,12 +81,13 @@ fun Greeting(viewModel: MyViewModel) {
 class ViewModelCopyFactory(
     private val dao: DAO,
     private val roomRepo: RoomRepository,
-    private val networkRepo: NetworkRepository
+    private val networkRepo: NetworkRepository,
+    private val dataStoreRepo: DataStoreRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(MyViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return MyViewModel(roomRepo, networkRepo) as T
+            return MyViewModel(roomRepo, networkRepo,dataStoreRepo) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

@@ -1,6 +1,8 @@
 package com.example.skeleton.Model.Repository
 
-class NetworkRepository {
+import com.example.skeleton.Model.Retrofit.RetrofitClient
+
+class NetworkRepository(val retrofit: RetrofitClient) {
     fun api(): Flag{
         return Flag.Loading
     }

@@ -48,6 +48,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -106,6 +107,13 @@ dependencies {
 
     // Material icons for Compose
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
+
+    //DataStore
+    implementation("androidx.datastore:datastore-preferences:1.2.1")
+
+    implementation("androidx.security:security-crypto:1.1.0")
+
+    implementation("com.google.crypto.tink:tink-android:1.20.0") // Or the latest stable version
+
+    implementation("com.jakewharton.timber:timber:5.0.1")
 }
-
-
