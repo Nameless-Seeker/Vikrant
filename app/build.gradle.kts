@@ -116,4 +116,7 @@ dependencies {
     implementation("com.google.crypto.tink:tink-android:1.20.0") // Or the latest stable version
 
     implementation("com.jakewharton.timber:timber:5.0.1")
+
+    implementation("io.insert-koin:koin-android:4.2.0")
+    implementation("io.insert-koin:koin-androidx-compose:4.2.0")
 }

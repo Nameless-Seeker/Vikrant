@@ -1,7 +1,10 @@
 package com.example.skeleton
 
 import android.app.Application
+import com.example.skeleton.Model.Koin.appModule
 import com.example.skeleton.Model.Room.NoteDatabase
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.GlobalContext.startKoin
 import timber.log.Timber
 
 class RoomApplication : Application() {
@@ -9,6 +12,11 @@ class RoomApplication : Application() {
         super.onCreate()
         // Using "lazy" means the database is only created when it's first needed.
         val database: NoteDatabase by lazy { NoteDatabase.Companion.getDatabase(this) }
+
+        startKoin {
+            androidContext(this@RoomApplication)
+            modules(appModule)
+        }
 
         // This is the "Professional" way:
         // Only plant the DebugTree if the app is in Debug mode.
