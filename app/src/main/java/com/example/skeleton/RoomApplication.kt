@@ -2,7 +2,7 @@ package com.example.skeleton
 
 import android.app.Application
 import com.example.skeleton.Model.Koin.appModule
-import com.example.skeleton.Model.Room.NoteDatabase
+import com.example.vikrant.BuildConfig
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext.startKoin
 import timber.log.Timber
@@ -10,8 +10,6 @@ import timber.log.Timber
 class RoomApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Using "lazy" means the database is only created when it's first needed.
-        val database: NoteDatabase by lazy { NoteDatabase.Companion.getDatabase(this) }
 
         startKoin {
             androidContext(this@RoomApplication)

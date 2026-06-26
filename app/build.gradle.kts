@@ -3,16 +3,17 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.ksp) // Changed to use version catalog alias
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "com.example.skeleton"
+    namespace = "com.example.vikrant"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "com.example.skeleton"
+        applicationId = "com.example.vikrant"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -53,6 +54,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -68,6 +70,8 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    implementation(libs.kotlinx.serialization.json)
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
@@ -119,4 +123,7 @@ dependencies {
 
     implementation("io.insert-koin:koin-android:4.2.0")
     implementation("io.insert-koin:koin-androidx-compose:4.2.0")
+
+    implementation("androidx.navigation3:navigation3-runtime:1.1.3")
+    implementation("androidx.navigation3:navigation3-ui:1.1.3")
 }

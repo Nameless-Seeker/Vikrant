@@ -26,7 +26,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.example.skeleton.Model.Koin.appModule
+import com.example.skeleton.Model.Navigation.UI
+import com.example.skeleton.Model.Navigation.recentTripsList
 import com.example.skeleton.Model.Repository.DataStoreRepository
 import com.example.skeleton.Model.Repository.NetworkRepository
 import com.example.skeleton.Model.Repository.RoomRepository
@@ -34,6 +39,9 @@ import com.example.skeleton.Model.Repository.TinkCryptoManager
 import com.example.skeleton.Model.Retrofit.RetrofitClient
 import com.example.skeleton.Model.Room.DAO
 import com.example.skeleton.Model.Room.NoteDatabase
+import com.example.skeleton.View.HomeScreen
+import com.example.skeleton.View.RootScreen
+import com.example.skeleton.View.ViewAllRecentTrips
 import com.example.skeleton.ViewModel.MyViewModel
 import com.example.skeleton.ui.theme.SkeletonTheme
 import org.koin.android.ext.koin.androidContext
@@ -57,9 +65,23 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun Greeting(viewModel: MyViewModel) {
-    Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    val rootBackStack = rememberNavBackStack(UI)
+
+    NavDisplay(
+        backStack = rootBackStack,
+        onBack = { rootBackStack.removeLastOrNull() }
+    ) { key ->
+        when (key) {
+            UI -> NavEntry(key) {
+                RootScreen(viewModel, rootBackStack)
+            }
+
+            recentTripsList ->
+                NavEntry(key) {
+                    ViewAllRecentTrips(viewModel)
+                }
+
+            else -> error("Unknown key: $key")
+        }
     }
 }
