@@ -78,10 +78,12 @@ Resolved gesture conflicts between HorizontalPager and GoogleMap by dynamically 
 Implemented BottomSheetScaffold for a native, interactive navigation experience.
 📸 Screenshots
 
-<img width="720" height="1600" alt="WhatsApp Image 2026-07-31 at 12 55 50 PM (1)" src="https://github.com/user-attachments/assets/aaa82471-c210-4c81-bfa3-7f85f86d9965" />
-<img width="720" height="1600" alt="WhatsApp Image 2026-07-31 at 12 55 50 PM (2)" src="https://github.com/user-attachments/assets/ef96dd10-c087-4f6b-8186-233f3a8f1234" />
-<img width="720" height="1600" alt="WhatsApp Image 2026-07-31 at 12 55 51 PM" src="https://github.com/user-attachments/assets/e0ca83be-bd52-4717-8e90-8c262ad4eeb9" />
-<img width="720" height="1600" alt="WhatsApp Image 2026-07-31 at 12 55 50 PM" src="https://github.com/user-attachments/assets/7c31d33f-87f8-49f7-a25c-ddd1d7f79926" />
-<img width="720" height="1600" alt="WhatsApp Image 2026-07-31 at 12 55 49 PM" src="https://github.com/user-attachments/assets/bfd6e367-0d56-4d8b-a377-aaf8ba4c7d4e" />
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/bfd6e367-0d56-4d8b-a377-aaf8ba4c7d4e" width="180"/>
+  <img src="https://github.com/user-attachments/assets/7c31d33f-87f8-49f7-a25c-ddd1d7f79926" width="180"/>
+  <img src="https://github.com/user-attachments/assets/aaa82471-c210-4c81-bfa3-7f85f86d9965" width="180"/>
+  <img src="https://github.com/user-attachments/assets/ef96dd10-c087-4f6b-8186-233f3a8f1234" width="180"/>
+  <img src="https://github.com/user-attachments/assets/e0ca83be-bd52-4717-8e90-8c262ad4eeb9" width="180"/>
+</p>
 📄 License
 This project is licensed under the MIT License - see the LICENSE file for details.
