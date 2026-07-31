@@ -124,6 +124,11 @@ dependencies {
     implementation("io.insert-koin:koin-android:4.2.0")
     implementation("io.insert-koin:koin-androidx-compose:4.2.0")
 
+    // Google Maps Compose
+    implementation("com.google.maps.android:maps-compose:6.4.1")
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+
     implementation("androidx.navigation3:navigation3-runtime:1.1.3")
     implementation("androidx.navigation3:navigation3-ui:1.1.3")
 }

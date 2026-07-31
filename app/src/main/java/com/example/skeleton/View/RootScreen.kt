@@ -212,10 +212,12 @@ fun RootScreen(viewModel: MyViewModel, rootBackStack: MutableList<NavKey>) {
 //            The UI
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = pagerState.currentPage != 1
             ) { page ->
                 when (page) {
                     0 -> HomeScreen(viewModel)
+                    1 -> LocationScreen(viewModel)
                     2 -> BatteryScreen(viewModel)
                     3 -> TripsScreen(viewModel, rootBackStack)
                     4 -> SettingsPage(viewModel)

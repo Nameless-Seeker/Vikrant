@@ -40,6 +40,7 @@ import com.example.skeleton.Model.Retrofit.RetrofitClient
 import com.example.skeleton.Model.Room.DAO
 import com.example.skeleton.Model.Room.NoteDatabase
 import com.example.skeleton.View.HomeScreen
+import com.example.skeleton.View.LocationScreen
 import com.example.skeleton.View.RootScreen
 import com.example.skeleton.View.ViewAllRecentTrips
 import com.example.skeleton.ViewModel.MyViewModel
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SkeletonTheme {
                 Greeting(viewModel = viewModel)
+//                LocationScreen(viewModel)
             }
         }
     }

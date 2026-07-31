@@ -5,6 +5,7 @@ import com.example.skeleton.Model.Repository.DataStoreRepository
 import com.example.skeleton.Model.Retrofit.TokenHandlers.AuthInterceptor
 import com.example.skeleton.Model.Retrofit.TokenHandlers.RefreshRetrofit
 import com.example.skeleton.Model.Retrofit.TokenHandlers.TokenAuthenticator
+import com.example.skeleton.Model.Retrofit.TokenHandlers.UserAgentInterceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -21,6 +22,7 @@ class RetrofitClient(dataStoreDepo: DataStoreRepository) {
 
     val mainOkHttpClient = OkHttpClient.Builder()
         .addInterceptor(AuthInterceptor(dataStoreDepo))
+        .addInterceptor(UserAgentInterceptor())
         .authenticator(
             TokenAuthenticator(dataStoreDepo)
         )

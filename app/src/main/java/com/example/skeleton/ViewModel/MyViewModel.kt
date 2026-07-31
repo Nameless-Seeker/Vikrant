@@ -10,6 +10,14 @@ import com.example.skeleton.Model.Data.Trip
 import com.example.skeleton.Model.Repository.DataStoreRepository
 import com.example.skeleton.Model.Repository.NetworkRepository
 import com.example.skeleton.Model.Repository.RoomRepository
+import com.google.android.gms.maps.model.LatLng
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.viewModelScope
+import com.example.skeleton.Model.Repository.RouteState
+import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class MyViewModel(
     val roomRepo: RoomRepository,
@@ -29,14 +37,14 @@ class MyViewModel(
     var flash by mutableStateOf(false)
         private set
 
-    fun updateFlash(){
+    fun updateFlash() {
         flash = !flash
     }
 
     var horn by mutableStateOf(false)
         private set
 
-    fun updateHorn(){
+    fun updateHorn() {
         horn = !horn
     }
 
@@ -221,27 +229,40 @@ class MyViewModel(
     //---------------------Trips Screen----------------------
 
     // Lifetime distance traveled by the vehicle in kilometers
-    var totalDistance by mutableStateOf("2,456")
+    var totalDistance by mutableStateOf("0")
         private set
 
-    fun updateTotalDistance(value: String) {
-        totalDistance = value
+    fun updateTotalDistance() {
+        var total = 0.0
+        recentTrips.forEach { trip ->
+            // Extract numeric value from distance string (e.g., "24km" -> 24.0)
+            val numericDistance = trip.distance.filter { it.isDigit() || it == '.' }.toDoubleOrNull() ?: 0.0
+            total += numericDistance
+        }
+        // Format with comma for thousands and 0 decimal places if it's an integer
+        totalDistance = "%,.0f".format(total)
     }
 
     // Total count of completed trips recorded in history
-    var tripsCount by mutableIntStateOf(143)
+    var tripsCount by mutableIntStateOf(0)
         private set
 
-    fun updateTripsCount(value: Int) {
-        tripsCount = value
+    fun updateTripsCount() {
+        tripsCount = recentTrips.size
     }
 
     // Cumulative time spent riding across all trips in hours
-    var totalRideTime by mutableIntStateOf(84)
+    var totalRideTime by mutableIntStateOf(0)
         private set
 
-    fun updateTotalRideTime(value: Int) {
-        totalRideTime = value
+    fun updateTotalRideTime() {
+        var totalMinutes = 0
+        recentTrips.forEach { trip ->
+            // Extract numeric value from duration string (e.g., "42min" -> 42)
+            val numericDuration = trip.duration.filter { it.isDigit() }.toIntOrNull() ?: 0
+            totalMinutes += numericDuration
+        }
+        totalRideTime = totalMinutes / 60
     }
 
     // Historical average speed calculated across all trips
@@ -258,6 +279,27 @@ class MyViewModel(
 
     fun updateTripsTimeframe(index: Int) {
         selectedTripsTimeframe = index
+        // Mock data update based on selected timeframe
+        when (index) {
+            0 -> { // Daily
+                timeframeDistance = 24
+                timeframeDuration = 42
+                timeframeBatteryUse = 8
+                timeframeEfficiency = 31
+            }
+            1 -> { // Weekly
+                timeframeDistance = 156
+                timeframeDuration = 284
+                timeframeBatteryUse = 42
+                timeframeEfficiency = 28
+            }
+            2 -> { // Monthly
+                timeframeDistance = 642
+                timeframeDuration = 1140
+                timeframeBatteryUse = 182
+                timeframeEfficiency = 29
+            }
+        }
     }
 
     // Distance covered within the currently selected timeframe
@@ -336,5 +378,105 @@ class MyViewModel(
 
     fun updateRecentTrips(trips: List<Trip>) {
         recentTrips = trips
+        updateTripsCount()
+        updateTotalRideTime()
+        updateTotalDistance()
     }
+
+    init {
+        // Initialize stats from default list
+        updateTripsCount()
+        updateTotalRideTime()
+        updateTotalDistance()
+        updateTripsTimeframe(1) // Initialize with Weekly stats
+    }
+
+    //Location Screen
+    // Hardcoded User Location: Kolkata (approx)
+    private val _userLocation = MutableStateFlow(LatLng(22.5726, 88.3639))
+    val userLocation: StateFlow<LatLng> = _userLocation.asStateFlow()
+
+    fun updateUserLocation(latLng: LatLng) {
+        _userLocation.value = latLng
+    }
+
+    // Hardcoded Bike Location: Salt Lake Area (approx)
+    private val _bikeLocation = MutableStateFlow(LatLng(22.5843, 88.4011))
+    val bikeLocation: StateFlow<LatLng> = _bikeLocation.asStateFlow()
+
+    private val _routePoints = MutableStateFlow<List<LatLng>>(emptyList())
+    val routePoints: StateFlow<List<LatLng>> = _routePoints.asStateFlow()
+
+    private val _routeState = MutableStateFlow<RouteState?>(null)
+    val routeState: StateFlow<RouteState?> = _routeState.asStateFlow()
+
+    fun fetchRoute() {
+        viewModelScope.launch {
+            _routeState.value = RouteState.Loading
+            val result = networkRepo.getRoute(_userLocation.value, _bikeLocation.value)
+
+            // Fetch bike address from bikeLocation
+            val addressResponse =
+                networkRepo.getAddress(_bikeLocation.value.latitude, _bikeLocation.value.longitude)
+
+            if (addressResponse != null) {
+                val shortAddress = addressResponse.split(",").firstOrNull()?.trim() ?: "Unknown"
+
+                Timber.d(shortAddress)
+
+                updateBikeLocationAddress(shortAddress)
+            }
+            if (result != null) {
+                _routeState.value = RouteState.Success
+                _routePoints.value = result.points
+
+                // Update distance in km (formatted to 1 decimal place)
+                val distanceKm = result.distance / 1000.0
+                updateBikeDistance("%.1f".format(distanceKm))
+
+                // Update reach time (duration is in seconds)
+                val totalMins = (result.duration / 60.0).toInt()
+                val displayTime = if (totalMins >= 60) {
+                    "${totalMins / 60}hr ${totalMins % 60} mins"
+                } else {
+                    "$totalMins mins"
+                }
+                updateReachTime(displayTime)
+            } else {
+                _routeState.value = RouteState.Error
+            }
+
+        }
+    }
+
+    //Clear State
+    fun clearState(){
+        _routeState.value = null
+    }
+
+    // Distance to bike in km
+    var bikeDistance by mutableStateOf("0.0")
+        private set
+
+    fun updateBikeDistance(distance: String) {
+        bikeDistance = distance
+    }
+
+    // Bike's current location address
+    var bikeLocationAddress by mutableStateOf("N/A")
+        private set
+
+    fun updateBikeLocationAddress(address: String) {
+        bikeLocationAddress = address
+    }
+
+    // Estimated time to reach the bike
+    var reachTime by mutableStateOf("0 hr 0 mins")
+        private set
+
+    fun updateReachTime(time: String) {
+        reachTime = time
+    }
+
+
 }
